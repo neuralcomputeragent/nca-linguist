@@ -287,10 +287,10 @@ class Edges(Forms):
 
 
 def _form(cell: str) -> str | None:
-    """A cell as a single form, if it is one: no spaces, no quotes, no digits."""
+    """A cell as a form, if it is one: up to three words, no quotes, no digits."""
     cell = cell.strip().strip("[]")
     inner = re.sub(r"(?<=\w)[’'](?=\w)", "", cell)
-    return cell if cell and not re.search(r"[\s‘’'\"“”\d(),=]", inner) and gap(cell) is None else None
+    return cell if cell and len(cell.split()) <= 3 and not re.search(r"[‘’'\"“”\d(),=?!]", inner) and gap(cell) is None else None
 
 
 def _alike(a: str, b: str) -> float:

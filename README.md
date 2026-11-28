@@ -9,13 +9,14 @@ No rule of any language is written here. No data set is in the distribution.
 
 ## Experts
 
-All three take the data, the instruction and the asks, and give one answer per ask.
+All four take the data, the instruction and the asks, and give one answer per ask.
 
 | Expert | What it finds |
 |---|---|
 | `linguist/number-system` | The values of a language's numeral morphs, then numerals read and numbers written out |
 | `linguist/form-of` | One form of a word from another, by the changes the data's rows show |
 | `linguist/words-to-gaps` | Listed words put into the gaps of a table of related languages |
+| `linguist/lists-paired` | A list of phrases and a list of their translations out of order, paired |
 
 ## Number systems
 
@@ -32,7 +33,7 @@ Not handled: numerals fused with no word of the data to cut at, several shapes o
 
 ## Forms of words
 
-`forms.columns` finds the pairs of columns that hold forms of one word (most rows share a stretch of letters, or
+A form is a cell of up to three words. `forms.columns` finds the pairs of columns that hold forms of one word (most rows share a stretch of letters, or
 are alike by sound class, as related languages are). Two models learn the way from one column to the other.
 `Edges` reads a change at each end of the word; `Forms` decides what each sound becomes from the three sounds on
 each side, which a change inside a word needs. Each chooses by a tree of questions about the word: the classes
@@ -55,12 +56,22 @@ is greatest of the likeness to the words of its row (sounds compared by the clas
 alignment) and the share of its letter pairs that at least two words of its column have. On the one problem of
 this kind it was measured on it is little better than chance.
 
+## Lists paired
+
+`pairing.lists` finds a numbered and a lettered list, side by side in one row or one after the other, where each
+label runs on from the one before. `pairing.solve` pairs them: two phrases that share much (letter runs, each
+weighted by how rare it is) should have translations that share much (words, weighted alike), and the pairing
+with the greatest sum over pairs of phrases of the two likenesses is searched by annealing with a fixed number of
+steps and a fixed seed. Small lists with some pairs given come out mostly right; lists of fifteen to twenty
+entries are often little better than chance.
+
 ## Measured
 
 On 117 published olympiad problems kept for development (UKLO problems from LingOly, IOL problems from Linguini;
 neither is in this package), scored by exact match with the official answers as the mean share of asks right
-per problem: phonology 15.7, sound change 10.3, meaning systems 15.3, with these experts answering before a
-research translator that is not part of the package.
+per problem: phonology 16.0, sound change 10.3, meaning systems 18.8, morphology 8.9, syntax 3.4, with these
+experts answering before a research translator that is not part of the package. Sentences to translate are
+mostly beyond it.
 
 ## Tests
 

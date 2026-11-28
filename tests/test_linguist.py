@@ -6,7 +6,7 @@ from nca.kernel import Kernel
 from nca.objects import Store
 from nca.packages import discover, install
 
-from nca_linguist import FormOf, NumberSystem, WordsToGaps, forms, matching, numerals
+from nca_linguist import FormOf, NumberSystem, WordsToGaps, forms, matching, numerals, pairing
 from nca_linguist.tables import gap, rows
 
 COUNTING = "pa\t1\nti\t2\nko\t3\nsu\t4\nmun ti\t7\nti mun pa\t11\nko mun\t15\nsu mun ko\t23\n"
@@ -49,6 +49,19 @@ def test_listed_words_go_to_the_gaps_they_are_most_like() -> None:
     data = "meaning\tnorth\tsouth\nfire\ttalu\tdalo\nstone\tkiri\t(a)\nwater\t(b)\tbemo\nbird\tsuka\tzugo\nmoon\t(c)\tlano\n"
     assert matching.solve(data, "The missing words are:\ngiro, lanu, pemu", ["(a)", "(b)", "(c)"]) == ["giro", "pemu", "lanu"]
     assert matching.likeness("talu", "dalo") > matching.likeness("talu", "bemo")
+
+
+def test_two_lists_are_found_and_paired_where_the_phrases_and_translations_share_alike() -> None:
+    data = ("1. tama sul\n2. tama rek\n3. noli sul\n4. noli rek\n5. tama\n6. sul\n\n"
+            "A. small bird\nB. red house\nC. red\nD. small house\nE. red bird\nF. house\n")
+    assert [[label for label, _ in one] for one in pairing.lists(data)] == [list("123456"), list("ABCDEF")]
+    found = pairing.solve(data, "Match them.", ["1.", "2.", "3.", "4.", "5.", "6."])
+    assert sorted(found) == list("ABCDEF") and pairing.solve(data, "Match them.", ["1."]) == found[:1]
+
+
+def test_forms_of_two_words_are_forms() -> None:
+    data = "mi lapa\tlapin\nmi suko\tsukon\nmi tera\tterin\nmi povo\tpovon\nmi kela\t(a)\n"
+    assert forms.solve(data, "Fill the gap.", ["(a)"]) == ["kelin"]
 
 
 def test_an_expert_leaves_what_it_cannot_answer() -> None:
