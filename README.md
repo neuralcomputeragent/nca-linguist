@@ -18,6 +18,28 @@ All four take the data, the instruction and the asks, and give one answer per as
 | `linguist/words-to-gaps` | Listed words put into the gaps of a table of related languages |
 | `linguist/lists-paired` | A list of phrases and a list of their translations out of order, paired |
 
+## Forms taught between agents
+
+`anchors.Speaker` learns one form of a word from another part by part, on the core's `nca.learning.exchange`
+(theory chapter 82), so that speakers can teach each other. A form is taken apart at five anchors of the word: its
+beginning, its first sound, its last two sounds and its last vowel. At each, the sound may stay, go or become
+another, and sounds may be put in after it. A sound put in is written in every way that fits (itself, or a copy of
+a sound of the word: the last or first vowel, the n-th sound, a sound at a set distance), and the ways used are
+the fewest that cover the pairs met, so an ending that repeats the word's last vowel is one thing to learn and
+not one for each vowel. What is put at an anchor is told whole by one tree of questions or sound by sound by a
+tree for each, whichever is shorter to write down.
+
+Two speakers that each met part of a language pass parts with `nca.learning.exchange.exchange(
+[first.mind, second.mind])`: a part is taken only if it is right on every pair the receiver holds, and a refused
+part goes back with the pairs it failed on. `anchors.unmet` names the words worth asking of the world: those with
+most read of them that no speaker has met, one place of the word at a time.
+
+On made-up languages (an ending, a prefix, two endings stacked, a vowel copied; 24 languages a kind) a speaker
+taught by its own mistakes needs 5 to 7 pairs, and two speakers that each met one side of a language form the
+joinings neither met after sending each other about five pairs where pooling sends 48. On real paradigms it does
+not pass `Edges`, `Forms` and `Parts` (within three points of them on eleven languages), so `forms.solve` does
+not use it. Needs a core that has `nca.learning.exchange`.
+
 ## Number systems
 
 `numerals.System` takes numerals with their values, equations of numerals (`a + b = c`, `a × b = c`, no value
