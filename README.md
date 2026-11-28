@@ -1,0 +1,69 @@
+# nca-linguist
+
+Rules found in a small data set of a language never met, as experts for the Elisa agent. A problem is given the
+way a linguistics olympiad sets it: text with rows of cells (tabs, upright bars or runs of spaces between them),
+gaps written `(a)` or `__(3)__`, an instruction, and the things asked. Each expert answers what it can from the
+data and leaves the rest empty; it raises `LookupError` when it can answer nothing.
+
+No rule of any language is written here. No data set is in the distribution.
+
+## Experts
+
+All three take the data, the instruction and the asks, and give one answer per ask.
+
+| Expert | What it finds |
+|---|---|
+| `linguist/number-system` | The values of a language's numeral morphs, then numerals read and numbers written out |
+| `linguist/form-of` | One form of a word from another, by the changes the data's rows show |
+| `linguist/words-to-gaps` | Listed words put into the gaps of a table of related languages |
+
+## Number systems
+
+`numerals.System` takes numerals with their values, equations of numerals (`a + b = c`, `a × b = c`, no value
+given), or numerals whose values are listed out of order. A numeral is a row of morphs; each is a number, an
+adder (a bound ending that adds its number) or a link. A link closes a group and groups are summed; inside a
+group a number after a smaller one multiplies it, or, as a second grammar, every number multiplies. The values
+are found by search so that everything given comes out true: small values first, then the values of one base at
+a time (1 to the base and its powers), then a wide range. A fused word is cut where another word of the data is
+its beginning or end. A number is written out by the given numeral whose shape fits it: its digit morphs become
+slots, the rest stays, and trailing parts may fall away. The search is bounded to twelve seconds.
+
+Not handled: numerals fused with no word of the data to cut at, several shapes of one number, subtraction.
+
+## Forms of words
+
+`forms.columns` finds the pairs of columns that hold forms of one word (most rows share a stretch of letters, or
+are alike by sound class, as related languages are). Two models learn the way from one column to the other.
+`Edges` reads a change at each end of the word; `Forms` decides what each sound becomes from the three sounds on
+each side, which a change inside a word needs. Each chooses by a tree of questions about the word: the classes
+of the neighbouring sounds, the word's syllables and what it holds, sounds farther in, and single sounds by name
+last. A tree either takes the question that settles most, or the best among the nearest kind that tells
+anything. A pair of columns takes the model and the kind of tree that predicts its own rows best when each row
+is left out in turn.
+
+A gap is filled from the other cells of its row. An ask that names a word is carried from the first column of
+forms to the column the instruction names; an ask that names a column, under an instruction that names a word of
+another, is carried to that column.
+
+Sound classes come from `nca-phonetics` where it is installed (`pip install nca-linguist[classes]`); without it
+a sound is only a vowel or a consonant, and the rules are coarser.
+
+## Related words
+
+`matching.solve` takes the words an instruction lists and gives each gap of a table one of them, so that the sum
+is greatest of the likeness to the words of its row (sounds compared by the classes they share under the best
+alignment) and the share of its letter pairs that at least two words of its column have. On the one problem of
+this kind it was measured on it is little better than chance.
+
+## Measured
+
+On 117 published olympiad problems kept for development (UKLO problems from LingOly, IOL problems from Linguini;
+neither is in this package), scored by exact match with the official answers as the mean share of asks right
+per problem: phonology 15.7, sound change 10.3, meaning systems 15.3, with these experts answering before a
+research translator that is not part of the package.
+
+## Tests
+
+```
+python -m pytest -q tests
+```

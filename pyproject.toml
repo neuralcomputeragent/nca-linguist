@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nca-linguist"
+version = "0.1.0"
+license = "0BSD"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["nca>=0.1.0"]
+description = "Rules found in a small data set of a language never met: number systems, forms of words, related words"
+
+[project.optional-dependencies]
+classes = ["nca-phonetics>=0.48.0"]
+
+[project.entry-points."nca.packages"]
+"nca.linguist" = "nca_linguist:contribute"
