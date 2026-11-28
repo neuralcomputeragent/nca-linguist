@@ -40,6 +40,27 @@ def test_a_form_is_made_by_the_change_its_neighbouring_sound_decides() -> None:
     assert forms.solve(PLURALS, "Give the form for many.", ["nep ‘stone’", "zog"]) == ["nepta", "zogda"]
 
 
+MANY = [("lam", "lamti"), ("sak", "sakti"), ("ran", "ranti"), ("salk", "salkti"), ("pala", "palani"), ("mada", "madani"),
+        ("tara", "tarani"), ("bon", "bontu"), ("kol", "koltu"), ("dos", "dostu"), ("molk", "molktu"), ("ronk", "ronktu")]
+
+
+def test_an_ending_is_made_of_parts_and_a_joining_no_row_shows_is_made() -> None:
+    """The ending's consonant goes by the last sound and its vowel by the last vowel, wherever that stands; no row
+    ends in ``o``. Whole endings learned as such give one of the three seen."""
+    apart, whole = forms.Parts(MANY), forms.Edges(MANY)
+    assert apart.parts is not None
+    assert [apart.made(word)[0] for word in ("pako", "sano", "danka", "lork")] == ["pakonu", "sanonu", "dankani", "lorktu"]
+    assert whole.made("pako")[0] in ("pakoni", "pakotu") and whole.made("danka")[0] == "dankani"
+
+
+def test_endings_with_nothing_in_common_are_kept_whole() -> None:
+    pairs = [("lam", "lamti"), ("sak", "sakti"), ("pala", "palako"), ("mada", "madako"), ("bon", "bonsu"), ("kol", "kolsu"),
+             ("pako", "pakone"), ("sano", "sanone"), ("ran", "ranti"), ("tara", "tarako"), ("dos", "dossu"), ("lapo", "lapone")]
+    apart = forms.Parts(pairs)
+    assert apart.parts is None
+    assert [apart.made(word) for word in ("nak", "nako", "naka", "nok")] == [forms.Edges(pairs).made(word) for word in ("nak", "nako", "naka", "nok")]
+
+
 def test_a_change_inside_the_word_is_learned_sound_by_sound() -> None:
     pairs = [("tuna", "tona"), ("lupa", "lopa"), ("sita", "sita"), ("muki", "moki"), ("pali", "pali"), ("runo", "rono"), ("teku", "teko")]
     assert forms.Forms(pairs).made("kuma") == ("koma", (1, 35))

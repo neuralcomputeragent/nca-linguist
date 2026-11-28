@@ -1,10 +1,13 @@
 """One form of a word from another, learned from the rows of a table that hold both.
 
-Two models of a change are kept. ``Edges`` reads a change at each end of the word and chooses it by a tree of
-questions about the word. ``Forms`` decides what each sound becomes from the three sounds on each side, which a
-change inside a word needs. A tree asks first about the classes of the neighbouring sounds, then about the word's
-syllables and what it holds, then about sounds farther in, and about single sounds by name last. A pair of columns
-takes the model that predicts its own rows better when each row is left out in turn.
+Three models of a change are kept. ``Edges`` reads a change at each end of the word and chooses it by a tree of
+questions about the word. ``Parts`` is ``Edges`` with what is put at the word's end taken apart, a tree for each
+place of it, so that an ending whose sounds are decided by different things is learned from fewer rows and may be
+one that no row shows whole. ``Forms`` decides what each sound becomes from the three sounds on each side, which a
+change inside a word needs. A tree asks first about the classes of the neighbouring sounds, and for ``Parts`` of
+the word's last vowel and last consonant wherever they stand, then about the word's syllables and what it holds,
+then about sounds farther in, and about single sounds by name last. A pair of columns takes the model that
+predicts its own rows better when each row is left out in turn.
 """
 from __future__ import annotations
 
@@ -24,6 +27,8 @@ except ImportError:
 
 Symbols = tuple[str, ...]
 WINDOW = 2
+VOWEL, CONSONANT = 20, 21
+"""The places of a question about the word's last vowel and about its last consonant, wherever they stand."""
 
 
 def symbols(word: str) -> Symbols:
@@ -129,10 +134,11 @@ def likeness(one: str, two: str) -> float:
 
 
 def _order(feature: tuple) -> tuple:
-    """Which question is asked first when two settle as much: the neighbouring sounds' classes, then the word's
-    syllables and what it holds, then sounds farther in, then single sounds by name."""
+    """Which question is asked first when two settle as much: the classes of the neighbouring sounds and of the
+    word's last vowel and last consonant, then the word's syllables and what it holds, then sounds farther in, then
+    single sounds by name."""
     place, kind, what = feature
-    rank = (5 if what not in (START, END) else 0) if kind else 0 if abs(place) < 2 else 1 if place == 9 else 2 if place == 8 else 3
+    rank = (5 if what not in (START, END) else 0) if kind else 0 if abs(place) < 2 or place >= VOWEL else 1 if place == 9 else 2 if place == 8 else 3
     place = 2 * abs(place) + (place < 0) if place < 8 else place
     return (rank, place, kind, str(what))
 
@@ -227,10 +233,16 @@ def _pattern(read: Symbols, made: Symbols) -> tuple:
     return tuple(out)
 
 
-def features(word: Symbols) -> frozenset[tuple]:
+def features(word: Symbols, tiers: bool = False) -> frozenset[tuple]:
     """What may decide a change at the end of a word: its last five sounds by class and by name, two neighbours
-    alike, and what the word holds as a whole."""
+    alike, and what the word holds as a whole; with ``tiers`` also its last vowel and its last consonant, wherever
+    they stand."""
     out: set[tuple] = set(whole_of(word))
+    for place, kind in ((VOWEL, "vowel"), (CONSONANT, "consonant")) if tiers else ():
+        last = next((sound for sound in reversed(word) if kind in terms(sound)), None)
+        if last is not None:
+            out.add((place, 1, last))
+            out |= {(place, 0, term) for term in terms(last)}
     for back in range(min(5, len(word))):
         sound = word[len(word) - 1 - back]
         out.add((back, 1, sound))
@@ -247,6 +259,9 @@ def _made(read: Symbols, pattern: tuple) -> Symbols | None:
 
 
 class Edges(Forms):
+    tiers = False
+    """Whether the word's last vowel and last consonant are asked about, wherever they stand."""
+
     def __init__(self, pairs: list[tuple[str, str]], near_first: bool = False) -> None:
         self.known = {}
         self.pairs = pairs
@@ -261,12 +276,17 @@ class Edges(Forms):
                 continue
             keep = min(n, WINDOW)
             read, made = a[i + n - keep:], b[j + n - keep:]
-            ends.append((features(a), (len(read), _pattern(read, made))))
+            ends.append((features(a, self.tiers), (len(read), _pattern(read, made))))
             read, made = tuple(reversed(a[:i + keep])), tuple(reversed(b[:j + keep]))
-            starts.append((features(tuple(reversed(a))), (len(read), _pattern(read, made))))
+            starts.append((features(tuple(reversed(a)), self.tiers), (len(read), _pattern(read, made))))
         self.count = len(ends)
+        self.ends = ends
         self.end = tree(ends, near_first) if ends else None
         self.start = tree(starts, near_first) if starts else None
+
+    def _endings(self, found: frozenset[tuple]) -> list[tuple]:
+        """The readings of a word's end to be tried in turn: how many sounds are read and what is made of them."""
+        return [told(self.end, found)]
 
     def made(self, word: str) -> tuple[str, tuple] | None:
         a = symbols(word)
@@ -274,16 +294,51 @@ class Edges(Forms):
             return "".join(self.known[a]), (2, self.count)
         if self.end is None or not a:
             return None
-        size, pattern = told(self.end, features(a))
-        tail = _made(a[-size:], pattern) if size <= len(a) else None
+        tails = ((size, _made(a[-size:], pattern)) for size, pattern in self._endings(features(a, self.tiers)) if size <= len(a))
+        size, tail = next(((size, tail) for size, tail in tails if tail is not None), (0, None))
         if tail is None:
             return None
         whole = a[:len(a) - size] + tail
-        size, pattern = told(self.start, features(tuple(reversed(a))))
+        size, pattern = told(self.start, features(tuple(reversed(a)), self.tiers))
         head = _made(tuple(reversed(a[:size])), pattern) if size <= len(whole) and whole[:size] == a[:size] else None
         if head is not None:
             whole = tuple(reversed(head)) + whole[size:]
         return "".join(whole), (1, self.count)
+
+
+def _asked(node: object) -> int:
+    """How many questions a tree asks."""
+    return 0 if node[0] == "leaf" else 1 + _asked(node[2]) + _asked(node[3])
+
+
+class Parts(Edges):
+    """``Edges`` with the change at the word's end taken apart: how many sounds are read, how long what is made is,
+    and each place of what is made, with a tree of questions for each. Each part is then settled by the rows that
+    show its values, not by rows that show every joining of them, and a joining no row shows can be made. The
+    parts are used only where their trees together ask no more questions than the one tree of whole endings; where
+    endings have nothing in common that tree is the plainer account. A part may go by the word's last vowel or last
+    consonant wherever it stands, so those are asked about here."""
+
+    tiers = True
+
+    def __init__(self, pairs: list[tuple[str, str]], near_first: bool = False) -> None:
+        super().__init__(pairs, near_first)
+        self.parts: list[object] | None = None
+        if self.ends:
+            longest = max(len(pattern) for _, (_, pattern) in self.ends)
+            apart = [[(found, size) for found, (size, _) in self.ends], [(found, len(pattern)) for found, (_, pattern) in self.ends]]
+            apart += [[(found, pattern[place] if place < len(pattern) else None) for found, (_, pattern) in self.ends] for place in range(longest)]
+            parts = [tree(cases, near_first) for cases in apart]
+            if sum(map(_asked, parts)) <= _asked(self.end):
+                self.parts = parts
+
+    def _endings(self, found: frozenset[tuple]) -> list[tuple]:
+        whole = super()._endings(found)
+        if self.parts is None:
+            return whole
+        size, length = told(self.parts[0], found), told(self.parts[1], found)
+        pattern = tuple(told(part, found) for part in self.parts[2:2 + length])
+        return whole if None in pattern else [(size, pattern), *whole]
 
 
 def _form(cell: str) -> str | None:
@@ -333,7 +388,7 @@ def solve(context: str, prompt: str, items: list[str]) -> list[str | None]:
     learners = {}
     for i, j in pairs:
         both = [(row[i], row[j]) for row in table if len(row) > max(i, j) and _form(row[i]) and _form(row[j])]
-        learners[(i, j)] = max((Edges(both), Forms(both), Edges(both, True), Forms(both, True)), key=lambda learner: learner.trust())
+        learners[(i, j)] = max((Edges(both), Forms(both), Edges(both, True), Forms(both, True), Parts(both), Parts(both, True)), key=lambda learner: learner.trust())
     where = {gap(cell): (at, column) for at, row in enumerate(table) for column, cell in enumerate(row) if gap(cell)}
     heads = next((row for row in table if sum(_form(cell) is None or cell.endswith(":") for cell in row) >= 1), [])
     words = set(re.findall(r"\w+", prompt.lower()))

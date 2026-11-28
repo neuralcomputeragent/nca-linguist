@@ -34,13 +34,17 @@ Not handled: numerals fused with no word of the data to cut at, several shapes o
 ## Forms of words
 
 A form is a cell of up to three words. `forms.columns` finds the pairs of columns that hold forms of one word (most rows share a stretch of letters, or
-are alike by sound class, as related languages are). Two models learn the way from one column to the other.
+are alike by sound class, as related languages are). Three models learn the way from one column to the other.
 `Edges` reads a change at each end of the word; `Forms` decides what each sound becomes from the three sounds on
-each side, which a change inside a word needs. Each chooses by a tree of questions about the word: the classes
-of the neighbouring sounds, the word's syllables and what it holds, sounds farther in, and single sounds by name
-last. A tree either takes the question that settles most, or the best among the nearest kind that tells
-anything. A pair of columns takes the model and the kind of tree that predicts its own rows best when each row
-is left out in turn.
+each side, which a change inside a word needs. `Parts` is `Edges` with what is put at the word's end taken apart,
+a tree for each place of it: where an ending's consonant goes by one thing and its vowel by another, each is
+learned from the rows that show its values, and an ending no row shows whole can be made. It is used only where
+its trees together ask no more questions than the one tree of whole endings, so endings with nothing in common
+are learned as before. Each model chooses by a tree of questions about the word: the classes of the neighbouring
+sounds, and for `Parts` of the word's last vowel and last consonant wherever they stand, the word's syllables and
+what it holds, sounds farther in, and single sounds by name last. A tree either takes the question that settles
+most, or the best among the nearest kind that tells anything. A pair of columns takes the model and the kind of
+tree that predicts its own rows best when each row is left out in turn.
 
 A gap is filled from the other cells of its row. An ask that names a word is carried from the first column of
 forms to the column the instruction names; an ask that names a column, under an instruction that names a word of
