@@ -52,10 +52,10 @@ not made, and `forms.solve` does not use this learner.
 
 Measured on UniMorph from 24 pairs of a cell (three cells a language, 100 other words; 29 November 2026; no
 UniMorph file is in this package): on the eleven languages it was developed on 79.5% where the model `forms`
-chooses has 72.6%; scored once on four further languages 66.0% against 69.2%, and once on fifteen more that
-mark forms at the end 61.8% against 64.8%: about three points under on languages it was not developed on. On
-five languages that mark forms at a word's beginning or inside (Arabic, Maltese, Navajo, Swahili, Tagalog) it
-forms nothing right where `forms` has 16.8%. Two learners taught twelve pairs each and then each other: 72.3 and 73.8% alone, 79.6 and
+chooses has 72.6%. Scored once on 26 further languages that mark forms at the end, in three sets: 66.0% against
+69.2% (four languages), 61.8% against 64.8% (thirteen), 64.6% against 58.2% (nine); together 63.5% against 63.0%
+over 6,687 forms. On eight languages that mark forms at a word's beginning or inside (Arabic, Maltese, Navajo,
+Swahili, Tagalog, Cebuano, Ganda, Shona) it forms nothing right where `forms` has 17 to 86%. Two learners taught twelve pairs each and then each other: 72.3 and 73.8% alone, 79.6 and
 79.5% after, 79.5% for one learner taught all 24.
 
 ## Number systems
