@@ -40,6 +40,22 @@ joinings neither met after sending each other about five pairs where pooling sen
 not pass `Edges`, `Forms` and `Parts` (within three points of them on eleven languages), so `forms.solve` does
 not use it. Needs a core that has `nca.learning.exchange`.
 
+## Forms by endings, on the core's proposing learner
+
+`endings.Endings` learns one form of a word from another with no list of vowels, sound classes or tree of
+questions, on the core's `nca.learning.exchange.Proposed` (theory 82.9 to 82.12). A way is "take this ending off,
+put that one on", read from a pair where its two words part, with up to three letters before that kept. A word's
+places are its own last three letters, last two and last one; belief in a way is drawn down that chain, so the
+pairs decide how much of a word's end a change goes by. Two learners teach each other with `hand` and `take`: the
+endings seen to change and a table of numbers, none of the pairs. A change inside a word or at its beginning is
+not made, and `forms.solve` does not use this learner.
+
+Measured on UniMorph from 24 pairs of a cell (three cells a language, 100 other words; 29 November 2026; no
+UniMorph file is in this package): on the eleven languages it was developed on 79.5% where the model `forms`
+chooses has 72.6%; scored once on four further languages 66.0% against 69.2%; on seven more, a second reading,
+71.3% against 69.7%. Two learners taught twelve pairs each and then each other: 72.3 and 73.8% alone, 79.6 and
+79.5% after, 79.5% for one learner taught all 24.
+
 ## Number systems
 
 `numerals.System` takes numerals with their values, equations of numerals (`a + b = c`, `a × b = c`, no value

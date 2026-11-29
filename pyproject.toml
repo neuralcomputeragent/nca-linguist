@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nca-linguist"
-version = "0.4.0"
+version = "0.5.0"
 license = "0BSD"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
